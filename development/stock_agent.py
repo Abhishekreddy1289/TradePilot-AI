@@ -26,7 +26,6 @@ def chat_with_stock_fundamentals_agent(
     conversation_id: str,
     user_query: str
 ):
-    print(f"\nUser Query: {user_query}")
 
     response = openai_client.responses.create(
         input=user_query,

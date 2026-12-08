@@ -13,7 +13,6 @@ finnhub_client=finnhub.Client(api_key=os.getenv("FINNHUB_API_KEY"))
 # print(symbol_["result"][0]["displaySymbol"])
 
 #Stock Symbol
-
 # limit=20
 # offset=2
 # limit=max(1,min(limit,100))
@@ -50,8 +49,8 @@ finnhub_client=finnhub.Client(api_key=os.getenv("FINNHUB_API_KEY"))
 # print(news)
 
 #Basic Financials
-# stock_=finnhub_client.company_basic_financials("AAPL",metric="one month")
-# print(stock_)
+# stock_=finnhub_client.company_basic_financials("AAPL",metric="all")
+# print(stock_["metric"])
 
 #Insider transactions
 # transactions=finnhub_client.stock_insider_transactions(symbol="AAPL",_from="2026-11-20",to="2026-12-31")
