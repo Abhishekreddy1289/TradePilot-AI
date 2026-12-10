@@ -47,7 +47,7 @@ def chat_with_stock_price_agent(
                 print(f"Arguments: {arguments}")
 
                 try:
-                    result = StockNewsAssistant().execute_stock_news_tool(
+                    result = StockNewsAssistant().execute_stock_price_tool(
                         tool_name=tool_name,
                         arguments=arguments
                     )

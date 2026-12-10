@@ -810,4 +810,4 @@ class StockNewsAssistant:
                 "tool_name": tool_name
             }
 
-# StockNewsAssistant().get_stock_news_agent()
+StockNewsAssistant().get_stock_news_agent()

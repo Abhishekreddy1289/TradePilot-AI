@@ -165,14 +165,15 @@ def main():
             print(f"Connection:{name}")
             print(f"Status: {result["status"]}")
 
-            if result["Status"] == "success":
+            if result["status"] == "success":
                 print(f"Connection ID: {result["id"]}")
                 print(f"Target: {result["target"]}")
             else:
                 print(f"Error: {result["error"]}")
         print("=========================================")
     finally:
-        manager.close()
+        # manager.close()
+        pass
 
 if __name__ == "__main__":
     main()

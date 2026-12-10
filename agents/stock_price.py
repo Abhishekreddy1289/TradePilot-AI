@@ -520,4 +520,4 @@ class StockPriceAssistant:
                 "tool_name": tool_name
             }
 
-# StockPriceAssistant().get_stock_price_agent()
+StockPriceAssistant().get_stock_price_agent()

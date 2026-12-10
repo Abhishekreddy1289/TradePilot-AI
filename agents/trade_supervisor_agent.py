@@ -1,14 +1,19 @@
 import os
 from typing import Dict
-
+import sys
 from dotenv import load_dotenv
 from azure.identity import InteractiveBrowserCredential
 from azure.ai.projects import AIProjectClient
 from azure.ai.projects.models import (
     A2AProtocolVersion,
     A2ATool,
-    PromptAgentDefinition
+    PromptAgentDefinition,
 )
+from openai import BadRequestError
+sys.path.append(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
 from instructions import DeveloperInstructions
 
 #Configuration
@@ -62,7 +67,7 @@ class TradingAssistant:
         return self.a2a_tools
 
 
-    #Create Main Agent
+    #Create Main Agent 
     def create_trading_agent(self):
         print("Creating Trading Assistant...")
 
@@ -89,3 +94,5 @@ class TradingAssistant:
     #close clients
     def close(self):
         self.project_client.close()
+
+TradingAssistant().create_trading_agent()

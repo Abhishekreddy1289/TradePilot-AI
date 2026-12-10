@@ -582,4 +582,4 @@ class StockFundamentalsAssistant:
                 "tool_name": tool_name
             }
 
-# StockFundamentalsAssistant().get_stock_fundamentals_agent()
+StockFundamentalsAssistant().get_stock_fundamentals_agent()
