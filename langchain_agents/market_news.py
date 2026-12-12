@@ -81,7 +81,7 @@ class NewsAssistant:
             status_code = getattr(e, "status_code", None)
 
             print("\n========== FINNHUB TOOL ERROR ==========")
-            print("Tool: get_company_news")
+            print("Tool: get_news_date_range")
             print("Error:", repr(e))
             print("Status Code:", status_code)
             print("========================================\n")
@@ -330,7 +330,7 @@ class NewsAssistant:
                     isinstance(status_code, int) and status_code >= 500
                 ),
                 "message": (
-                    "Finnhub rejected the news request. "
+                    "Finnhub rejected the market news request. "
                     "Check API subscription and endpoint permissions."
                     if status_code == 403
                     else "Unable to retrieve market news."
