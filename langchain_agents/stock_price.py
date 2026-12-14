@@ -15,22 +15,13 @@ sys.path.append(
 
 from instructions import DeveloperInstructions
 from services.middlewares import create_news_context_middleware
+from langchain_agents.trade_ai import Trade
 
 load_dotenv()
 
-class StockPriceAssistant:
+class StockPriceAssistant(Trade):
     def __init__(self):
-        self.project_endpoint=os.getenv("PROJECT_ENDPOINT")
-        self.model_deployment_name=os.getenv("MODEL_DEPLOYMENT_NAME")
-        self.finnhub_client=finnhub.Client(api_key=os.getenv("FINNHUB_API_KEY"))
-        if not self.project_endpoint or not self.model_deployment_name:
-            raise ValueError("Missing Azure Project Endpoint and Model Deployment Name")
-        self.llm = AzureAIOpenAIApiChatModel(
-            project_endpoint=self.project_endpoint,
-            credential=InteractiveBrowserCredential(),
-            model=self.model_deployment_name,
-            use_responses_api=False
-        )
+        super().__init__()
         self.stock_price_agent= self.get_stock_price_agent()
 
     def get_symbol_lookup(self,name:str, limit:int=5, offset:int=0):
@@ -154,11 +145,11 @@ class StockPriceAssistant:
                 profitability, liquidity, trading, and performance details.
         """
         try:
-            if not symbol or symbol.strip():
+            if not symbol or not symbol.strip():
                 raise ValueError("Stock ticker symbol required")
             response = self.finnhub_client.company_basic_financials(symbol=symbol.strip().upper(),metric="all")
             return {
-                "symbol":symbol,
+                "symbol":symbol.strip(),
                 "metric":response.get("metric",{}) if response else {}
             }
         except Exception as e:
@@ -324,7 +315,7 @@ class StockPriceAssistant:
                 model= self.llm,
                 system_prompt=DeveloperInstructions().stock_price_agent_instruction,
                 tools=tools,
-                checkpointer=checkpointer,
+                # checkpointer=checkpointer,
                 middleware=[
                     context_middleware
                 ]
@@ -369,13 +360,13 @@ class StockPriceAssistant:
                     "error": str(e)
                 }
     
-    def execute_stock_price_agent_stream(self, query:str, thread_id:str):
+    def execute_stock_price_agent_stream(self, query:str):
         try:
-            config = {
-                "configurable": {
-                    "thread_id": str(thread_id)
-                }
-            }
+            # config = {
+            #     "configurable": {
+            #         "thread_id": str(thread_id)
+            #     }
+            # }
             input_data = {
                 "messages": [
                     {
@@ -390,7 +381,7 @@ class StockPriceAssistant:
 
             for chunk in self.stock_price_agent.stream(
                 input_data,
-                config=config,
+                # config=config,
                 stream_mode=["messages","updates"],
                 version="v2"
             ):
@@ -453,20 +444,23 @@ class StockPriceAssistant:
             print(f"\nAgent execution failed: {e}")
             return {"error": str(e)}
 
-stock_price_agent=StockPriceAssistant()
-import uuid
+# stock_price_agent=StockPriceAssistant()
+# import uuid
 
-thread_id= uuid.uuid4()
+# thread_id= uuid.uuid4()
 
-while True:
-    user_query = input("Enter you query: ")
+# while True:
+#     user_query = input("Enter you query: ")
 
-    if user_query.lower() in ("exit","quit","bye"):
-        print("Goodbye")
-        break
+#     if user_query.lower() in ("exit","quit","bye"):
+#         print("Goodbye")
+#         break
 
-    # response= stock_price_agent.execute_news_agent(query=user_query,thread_id=thread_id)
-    response= stock_price_agent.execute_news_agent_stream(query=user_query,thread_id=thread_id)
-    print("="*20,"Agent Response","="*20)
-    print(f"Agent Response: {response}")
-    print("="*57)
+#     # response= stock_price_agent.execute_stock_price_agent(query=user_query,thread_id=thread_id)
+#     response= stock_price_agent.execute_stock_price_agent_stream(query=user_query,thread_id=thread_id)
+#     print("="*20,"Agent Response","="*20)
+#     print(f"Agent Response: {response}")
+#     print("="*57)
+
+# symbol_details = stock_price_agent.get_company_basic_financials(symbol="AAPL")
+# print(symbol_details)

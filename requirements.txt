@@ -7,3 +7,5 @@ langchain-azure-ai==1.4.3
 python-dateutil
 langgraph-checkpoint-postgres 
 psycopg[binary,pool]
+fastapi==0.168.0
+uvicorn==0.56.0

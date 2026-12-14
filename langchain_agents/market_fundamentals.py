@@ -14,23 +14,13 @@ sys.path.append(
 from dotenv import load_dotenv
 from instructions import DeveloperInstructions
 from services.middlewares import create_news_context_middleware
+from langchain_agents.trade_ai import Trade
 
 load_dotenv()
 
-class FundamentalsAssistant:
+class FundamentalsAssistant(Trade):
     def __init__(self):
-        self.finnhub_api_key=os.getenv("FINNHUB_API_KEY")
-        self.project_endpoint=os.getenv("PROJECT_ENDPOINT")
-        self.model_deployment_name=os.getenv("MODEL_DEPLOYMENT_NAME")
-        self.finnhub_client=finnhub.Client(api_key=self.finnhub_api_key)
-        if not self.project_endpoint or not self.model_deployment_name:
-            raise ValueError("Missing Azure Project Endpoint and Model Deployment Name")
-        self.llm = AzureAIOpenAIApiChatModel(
-            project_endpoint=self.project_endpoint,
-            credential=InteractiveBrowserCredential(),
-            model=self.model_deployment_name,
-            use_responses_api=False
-        )
+        super().__init__()
         self.fundamentals_agent=self.get_fundamentals_agent()
 
     def get_symbol_lookup(self,name:str, limit:int=5, offset:int=0):
@@ -535,7 +525,7 @@ class FundamentalsAssistant:
             ]
 
             #Conversation persistence
-            checkpointer = InMemorySaver()
+            # checkpointer = InMemorySaver()
 
             #Conversation context management
             context_middleware=create_news_context_middleware(max_tokens=4000)
@@ -543,7 +533,7 @@ class FundamentalsAssistant:
                 model=self.llm,
                 system_prompt=DeveloperInstructions().stock_fundamental_agent_instruction,
                 tools=tools,
-                checkpointer=checkpointer,
+                # checkpointer=checkpointer,
                 middleware=[
                     context_middleware
                 ]
@@ -590,13 +580,13 @@ class FundamentalsAssistant:
                 "error": str(e)
             }
 
-    def execute_fundamentals_agent_stream(self, query:str, thread_id:str):
+    def execute_fundamentals_agent_stream(self, query:str):
         try:
-            config = {
-                "configurable":{
-                    "thread_id":str(thread_id)
-                }
-            }
+            # config = {
+            #     "configurable":{
+            #         "thread_id":str(thread_id)
+            #     }
+            # }
             input_data = {
                 "messages":[
                     {
@@ -611,7 +601,7 @@ class FundamentalsAssistant:
 
             for chunk in self.fundamentals_agent.stream(
                 input_data,
-                config=config,
+                # config=config,
                 stream_mode=["messages","updates"],
                 version="v2"
             ):
@@ -673,4 +663,21 @@ class FundamentalsAssistant:
             print(f"\nAgent execution failed: {e}")
             return {"error": str(e)}
                 
-            
+# import uuid
+
+# fundamentals_assistant=FundamentalsAssistant()
+
+# thread_id= uuid.uuid4()
+
+# while True:
+#     user_query = input("Enter you query: ")
+
+#     if user_query.lower() in ("exit","quit","bye"):
+#         print("Goodbye")
+#         break
+
+#     # response= fundamentals_assistant.execute_fundamentals_agent(query=user_query,thread_id=thread_id)
+#     response= fundamentals_assistant.execute_fundamentals_agent_stream(query=user_query,thread_id=thread_id)
+#     print("="*20,"Agent Response","="*20)
+#     print(f"Agent Response: {response}")
+#     print("="*57)
